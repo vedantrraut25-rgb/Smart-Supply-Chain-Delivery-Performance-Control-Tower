@@ -1,0 +1,15 @@
+flowchart TB
+    EXT[("Mendeley Data: DataCo CSV\n(180,519 rows x 53 cols)")] -->|"1. Raw Ingestion (No PII Stored)"| P1(["1.0 Python Profiler & PII Sanitizer"])
+    P1 -->|"2a. Bad Rows"| D_ERR[("Data Quality Log\n(reports/)")]
+    P1 -->|"2b. Clean Order-Item Records"| D_CLN[("data/processed/\nclean_supply_chain.csv")]
+    D_CLN -->|"3. Bulk / ODBC Load"| P2(["2.0 T-SQL Staging & Type Validation"])
+    P2 --> D_STG[("stg_DataCoSupplyChain")]
+    D_STG -->|"4. Grain Separation Transform"| P3(["3.0 Star Schema ETL"])
+    P3 -->|"Line Grain (Sales, Qty, Disc)"| D_FL[("FactOrderLine + 5 Dims")]
+    P3 -->|"Order Grain (Profit, Status)"| D_FO[("FactOrderRisk")]
+    D_FO -->|"5. Pre-Delivery Features Only"| P4(["4.0 Risk Scoring Engine"])
+    P4 -->|"6. Score (0-100), Tier & Action"| D_FO
+    D_FL -->|"7. Join Line Metrics"| P5(["5.0 SQL Analytical KPI Views"])
+    D_FO -->|"7. Join Order Risk"| P5
+    P5 -->|"8a. BI Model"| OUT1["Power BI Control Tower\n(4 Pages)"]
+    P5 -->|"8b. Tables"| OUT2["Excel Workbook\n(.xlsx)"]

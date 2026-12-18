@@ -1,0 +1,8 @@
+flowchart LR
+    NAV["Dark Navy Left Navigation Sidebar\n(1280x720 16:9 Canvas + Reset Filters)"] --> P1["Page 1: Executive Overview\n6 KPI Cards + Monthly Trend + Mode Bar\n+ Region Map + Attention Table + Risk Donut"]
+    NAV --> P2["Page 2: Shipping Performance\nLate % by Mode + Actual vs Scheduled\n+ Volume + Delivery Status + Mode Matrix"]
+    NAV --> P3["Page 3: Regional & Product Analysis\nRegion Map + Market Late % + Regional Orders\n+ Profit by Region + Category Matrix & Combo"]
+    NAV --> P4["Page 4: Delivery Risk & Profitability\nRisk Tier KPIs + Mode/Region Risk\n+ Profit vs Risk Scatter + Priority Order Table"]
+    P1 -->|"Drill-Through / Click High-Risk Order"| P4
+    P2 -->|"Cross-Filter by Shipping Mode"| P1
+    P3 -->|"Cross-Filter by Region / Category"| P4

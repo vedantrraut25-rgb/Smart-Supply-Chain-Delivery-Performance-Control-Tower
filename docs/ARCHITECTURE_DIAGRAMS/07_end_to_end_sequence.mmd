@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor OpsMgr as Logistics / Ops Manager
+    participant PBI as Power BI Control Tower
+    participant DAX as DAX Measure Engine
+    participant SQL as SQL Server (SmartSupplyChainDB)
+
+    OpsMgr->>PBI: Open Page 1 (Executive Overview)
+    PBI->>DAX: Evaluate KPI Cards & Charts (All Dates)
+    DAX->>SQL: Query Imported Star Schema (FactOrderRisk + FactOrderLine)
+    SQL-->>PBI: Return Pre-Validated Metrics & Risk Tiers
+    PBI-->>OpsMgr: Display KPI Cards, Trends, Map & Attention Table
+
+    OpsMgr->>PBI: Filter Market="LATAM" & Mode="Standard Class"
+    PBI->>DAX: Recalculate Measures under Filter Context
+    DAX-->>PBI: Updated Late %, Profit/Order & High-Risk Orders
+    PBI-->>OpsMgr: Cross-filter All Visuals & Update Priority Table
+
+    OpsMgr->>PBI: Click "Delivery Risk" Nav / Drill-through Order ID
+    PBI-->>OpsMgr: Show Page 4 (Risk Score, Tier, Profit Impact & Expected Action)

@@ -1,0 +1,80 @@
+erDiagram
+    DimDate ||--o{ FactOrderLine : "OrderDateKey"
+    DimProduct ||--o{ FactOrderLine : "ProductKey"
+    DimCustomer ||--o{ FactOrderLine : "CustomerKey"
+    DimGeography ||--o{ FactOrderLine : "GeographyKey"
+    DimShippingMode ||--o{ FactOrderLine : "ShippingModeKey"
+    FactOrderRisk ||--|{ FactOrderLine : "OrderId (1-to-Many)"
+    DimDate ||--o{ FactOrderRisk : "OrderDateKey"
+    DimGeography ||--o{ FactOrderRisk : "GeographyKey"
+    DimShippingMode ||--o{ FactOrderRisk : "ShippingModeKey"
+
+    DimDate {
+        int DateKey PK
+        date FullDate
+        int YearNum
+        int QuarterNum
+        int MonthNum
+        string MonthName
+        string YearMonth
+        int DayOfWeekNum
+    }
+    DimProduct {
+        int ProductKey PK
+        int ProductCardId
+        string ProductName
+        int CategoryId
+        string CategoryName
+        int DepartmentId
+        string DepartmentName
+    }
+    DimCustomer {
+        int CustomerKey PK
+        int OrderCustomerId
+        string CustomerSegment
+    }
+    DimGeography {
+        int GeographyKey PK
+        string Market
+        string OrderRegion
+        string OrderCountry
+        string OrderState
+        string OrderCity
+    }
+    DimShippingMode {
+        int ShippingModeKey PK
+        string ShippingMode
+        int ScheduledDaysDefault
+    }
+    FactOrderLine {
+        bigint OrderItemId PK
+        int OrderId FK
+        int DateKey FK
+        int ProductKey FK
+        int CustomerKey FK
+        int GeographyKey FK
+        int ShippingModeKey FK
+        int OrderItemQuantity
+        decimal Sales
+        decimal OrderItemDiscount
+        decimal OrderItemTotal
+        decimal OrderItemProfitRatio
+    }
+    FactOrderRisk {
+        int OrderId PK
+        int DateKey FK
+        int GeographyKey FK
+        int ShippingModeKey FK
+        datetime OrderDate
+        datetime ShippingDate
+        int ScheduledShippingDays
+        int ActualShippingDays
+        int DelayDays
+        string OrderStatus
+        string DeliveryStatus
+        bit LateDeliveryRiskLabel
+        decimal OrderProfit
+        int RiskScore
+        string RiskCategory
+        string ExpectedAction
+    }

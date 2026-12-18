@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph PY_ENV["1. Python 3.12 Runtime"]
+        ENV_CFG["Environment Config\n(localhost\\SQLEXPRESS | Windows Auth | TrustServerCert)"]
+        PYODBC["SQLAlchemy + PyODBC\n(python/database.py)"]
+        ENV_CFG -.-> PYODBC
+    end
+
+    subgraph SQL_SVC["2. Microsoft SQL Server Express (MSSQL$SQLEXPRESS)"]
+        ODBC["ODBC Driver 17 / 18\n(TCP / Named Pipes)"]
+        SQLCMD["sqlcmd CLI v17\n(Execute 01-10.sql)"]
+        DB[("SmartSupplyChainDB\nTables & Analytical Views")]
+        ODBC --> DB
+        SQLCMD -->|"DDL / DML Deploy"| DB
+    end
+
+    subgraph BI_TOOLS["3. BI & Office Presentation"]
+        PBI["Power BI Desktop\n(Import Mode + DAX)"]
+        XLS["Excel (.xlsx)\n(ODBC / CSV Summary)"]
+    end
+
+    PYODBC -->|"SQL Queries & Bulk Write"| ODBC
+    DB -->|"vw_DeliveryPerformance & Star Schema"| PBI
+    DB -->|"Analytical Summary Queries"| XLS

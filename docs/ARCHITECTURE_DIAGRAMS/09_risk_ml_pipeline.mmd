@@ -1,0 +1,21 @@
+flowchart TD
+    IN["Order-Level Dataset (FactOrderRisk)"] --> SPLIT["Chronological Split by Order Date\n(Early Period = Calibration | Later = Evaluation)"]
+    SPLIT --> GUARD["Leakage Guardrail:\nExclude Actual Shipping Days, Delivery Status,\nActual Shipping Date & Target Label"]
+    GUARD --> FEAT["Allowed Pre-Delivery Features:\nShipping Mode, Region, Market, Scheduled Days,\nCategory, Customer Segment, Order Discount"]
+
+    subgraph PH1["Phase 1: Core 7-Day Rule-Based Engine (Mandatory)"]
+        CAL["Compute Historical Delay Rates\non Calibration Window"]
+        WTS["Apply Weighted Score (0 - 100)\nMode(25) + Region(20) + Window(20)\n+ Category(10) + OrderAttr(10) + Ops(15)"]
+        TIER["Assign Tier & Expected Action\nHigh(70-100) | Medium(40-69) | Low(0-39)"]
+        CAL --> WTS --> TIER
+    end
+
+    subgraph PH2["Phase 2: Optional ML Extension (If Core Complete)"]
+        RF["Random Forest Classifier\n(Target: Late_delivery_risk)"]
+        BASE["Compare vs Simple Majority/Rule Baseline\n(Precision, Recall, F1, ROC-AUC)"]
+        RF --> BASE
+    end
+
+    FEAT --> PH1
+    FEAT -.->|"Optional Extension"| PH2
+    TIER --> OUT[("Write RiskScore, RiskCategory,\nExpectedAction to SmartSupplyChainDB")]

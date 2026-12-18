@@ -1,0 +1,15 @@
+flowchart TB
+    START(["Day 0: Blueprint & Local Env Verified"]) --> D1["Day 1: Download DataCo CSV, Inspect 53 Cols, Strip PII"]
+    D1 --> CHK1{"Quality & Grain\nVerified?"}
+    CHK1 -->|"Issues Found"| FIX1["Update cleaning.py &\ndata_quality_report.md"] --> D1
+    CHK1 -->|"Clean CSV"| D2["Day 2: Build SmartSupplyChainDB,\nStaging, Star Schema & KPI Views"]
+    D2 --> D3["Day 3: Python EDA Notebooks\n(Delivery, Cancellations, Profit)"]
+    D3 --> D4["Day 4: Rule-Based Risk Scoring (0-100)\n& Write FactOrderRisk"]
+    D4 --> D5["Day 5: Power BI Data Model, DAX\n& 4-Page Control Tower"]
+    D5 --> CHK2{"SQL vs Power BI\nKPI Parity = 100%?"}
+    CHK2 -->|"Mismatch"| FIX2["Reconcile Grain &\nDenominators"] --> D5
+    CHK2 -->|"Validated"| D6["Day 6: Excel Workbook,\nDocs & PowerPoint Draft"]
+    D6 --> D7{"Core Complete\nwith Time?"}
+    D7 -->|"Yes"| OPT["Optional: Train Random Forest\n(Leakage-Free Split)"] --> QA
+    D7 -->|"Core Only"| QA["Day 7: Final QA, Screenshots\n& GitHub Publish"]
+    QA --> ENDNODE(["Portfolio-Ready Control Tower"])

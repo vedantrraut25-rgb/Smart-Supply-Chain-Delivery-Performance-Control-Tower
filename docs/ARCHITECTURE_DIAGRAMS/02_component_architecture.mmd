@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph PY["Python Modules (Planned)"]
+        DB_MOD["python/database.py\nSQLAlchemy + PyODBC Engine\n(ODBC Driver 17/18 + TrustServerCert)"]
+        CL_MOD["python/cleaning.py\nNulls, Types, PII Drop,\nOrder vs Item Grain Checks"]
+        RS_MOD["python/risk_scoring.py\nChronological Rule Calibration\n0-100 Score & Expected Action"]
+        NB_MOD["notebooks/01-03.ipynb\nProfiling, EDA & Risk Charts"]
+    end
+
+    subgraph SQL_SCRIPTS["T-SQL Pipeline Scripts (Planned)"]
+        S12["01_create_database.sql\n02_create_staging.sql"]
+        S34["03_data_validation.sql\n04_data_cleaning.sql"]
+        S56["05_create_dimensions.sql\n06_create_fact_table.sql"]
+        S710["07_create_kpi_views.sql\n08-10_analysis_queries.sql"]
+    end
+
+    subgraph BI["BI & Portfolio Artifacts (Planned)"]
+        DAX["powerbi/dax_measures.dax\nParity-Checked Measures"]
+        PBIX["powerbi/Smart_Supply_Chain.pbix\n4 Interactive Dashboard Pages"]
+        DOCS["reports/ & docs/\nFindings, Recommendations, README"]
+    end
+
+    CL_MOD -->|"Clean CSV"| S12
+    DB_MOD -->|"ODBC Connection"| S12
+    DB_MOD -->|"Read Tables/Views"| NB_MOD
+    DB_MOD -->|"Read & Write Risk"| RS_MOD
+    S12 --> S34
+    S34 --> S56
+    S56 --> S710
+    RS_MOD -->|"Upsert FactOrderRisk"| S56
+    S710 -->|"SQL Views"| PBIX
+    DAX -->|"Measures"| PBIX
+    NB_MOD -->|"Charts"| DOCS
+    PBIX -->|"Screenshots"| DOCS

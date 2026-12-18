@@ -1,0 +1,26 @@
+# Raw & processed datasets (contains PII in raw; large CSVs excluded from GitHub)
+data/raw/
+data/processed/
+*.csv
+!reports/*.csv
+
+# Secrets & environment
+.env
+.env.*
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# SQL / Local DB backups
+*.bak
+*.ldf
+*.mdf
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/

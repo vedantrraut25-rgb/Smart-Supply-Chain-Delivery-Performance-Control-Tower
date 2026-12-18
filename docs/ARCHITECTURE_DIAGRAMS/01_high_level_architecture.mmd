@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph SRC["1. External Data Source"]
+        CSV["DataCo Smart Supply Chain CSV\n(~180,519 rows x 53 cols | CC BY 4.0 | Planned)"]
+    end
+
+    subgraph PY_PREP["2. Data Preparation Layer (Python 3.12)"]
+        CLEAN["python/cleaning.py\nSchema Check, Deduplication, PII Drop, Derived Fields"]
+        CLEAN_CSV["Cleaned CSV (data/processed/)"]
+        CSV --> CLEAN --> CLEAN_CSV
+    end
+
+    subgraph SQL["3. Central Analytical Database (SQL Server Express: SmartSupplyChainDB)"]
+        STG[("stg_DataCoSupplyChain\nRaw Validated Staging")]
+        STAR[("Analytical Star Schema\nFactOrderLine + FactOrderRisk + 5 Dimensions")]
+        VIEWS["SQL Analytical Views\nvw_DeliveryPerformance | vw_RegionalPerformance | vw_Profitability"]
+        STG -->|"T-SQL Transform"| STAR --> VIEWS
+    end
+
+    subgraph PY_ANALYTICS["4. Python Analytics & Risk Engine"]
+        EDA["notebooks/01-02\nProfiling, Delivery, Cancellation & Profit EDA"]
+        RISK["python/risk_scoring.py\nRule-Based 0-100 Score + Optional ML (RF)"]
+    end
+
+    subgraph PRES["5. Business Intelligence & Portfolio Presentation"]
+        PBI["Power BI Desktop (.pbix)\n4-Page Control Tower + DAX"]
+        XLS["Excel Workbook (.xlsx)\nPivot & KPI Summary"]
+        PPT["PowerPoint (.pptx)\n15-Slide Presentation"]
+    end
+
+    CLEAN_CSV -->|"Bulk / SQLAlchemy Load"| STG
+    STAR -->|"PyODBC Read"| EDA
+    STAR -->|"Pre-Delivery Features"| RISK
+    RISK -->|"Upsert FactOrderRisk"| STAR
+    VIEWS -->|"Import / Star Model"| PBI
+    VIEWS -->|"Summary Export"| XLS
+    PBI -->|"Screenshots"| PPT
+    EDA -->|"Charts & Findings"| PPT

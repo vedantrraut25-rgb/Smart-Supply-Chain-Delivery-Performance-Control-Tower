@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph LOCAL["Current Local Windows Environment (Verified Prerequisite)"]
+        WIN["Windows OS Workstation"]
+        PY["Python 3.12.7 + Jupyter + VS Code\n(pandas, sqlalchemy, pyodbc, sklearn)"]
+        SQLEXP["SQL Server Express\n(Service: MSSQL$SQLEXPRESS Running)\nPort / Named Instance + sqlcmd v17"]
+        PBI_DESK["Power BI Desktop (.pbix)\nExcel + PowerPoint"]
+    end
+
+    subgraph REPO["Version Control (Planned GitHub)"]
+        GH["GitHub Public Repository\nsmart-supply-chain-control-tower\n(Code, SQL, Docs, Screenshots — NO PII/Raw CSV)"]
+    end
+
+    subgraph FUTURE["Proposed Future Deployment (Out of 7-Day Scope)"]
+        AZ_SQL["Azure SQL / Managed SQL Server"]
+        PBI_SVC["Power BI Service (Cloud Workspace)\nScheduled Data Refresh"]
+    end
+
+    PY <-->|"ODBC Driver 17/18"| SQLEXP
+    SQLEXP -->|"Star Schema & Views"| PBI_DESK
+    WIN --- PY
+    WIN --- SQLEXP
+    WIN --- PBI_DESK
+    LOCAL -->|"git push (Sanitized Artifacts)"| GH
+    SQLEXP -.->|"Future Migration"| AZ_SQL
+    PBI_DESK -.->|"Future Publish"| PBI_SVC
+    AZ_SQL -.->|"Gateway / Direct Refresh"| PBI_SVC
